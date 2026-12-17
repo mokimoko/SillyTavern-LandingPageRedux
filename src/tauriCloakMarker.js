@@ -18,9 +18,12 @@ export async function syncTauriCloakMarker(enabled) {
     const invoke = getTauriInvoke();
     if (typeof invoke !== 'function') return;
 
-    try {
+    const syncMarker = async () => {
         if (!enabled) {
-            await invoke('delete_user_file', { path: MARKER_PATH });
+            const files = await invoke('verify_user_files', { urls: [MARKER_PATH] });
+            if (files?.[MARKER_PATH]) {
+                await invoke('delete_user_file', { path: MARKER_PATH });
+            }
             return;
         }
 
@@ -33,6 +36,16 @@ export async function syncTauriCloakMarker(enabled) {
             name: MARKER_NAME,
             data_base64: encodeBase64(await response.text()),
         });
+    };
+
+    try {
+        // Use the same lock as UIBedazzler when it cleans up at startup.
+        const locks = globalThis.navigator?.locks;
+        if (locks) {
+            await locks.request(MARKER_PATH, syncMarker);
+        } else {
+            await syncMarker();
+        }
     } catch (error) {
         if (!enabled && /not found/i.test(String(error))) return;
         console.warn('[LPR] Could not sync the TT startup-cloak marker:', error);

@@ -6,7 +6,7 @@
   "js": "index.js",
   "css": "style.css",
   "author": "mokimoko",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "homePage": "https://github.com/mokimoko/SillyTavern-LandingPageRedux",
   "auto_update": false,
   "hooks": {
